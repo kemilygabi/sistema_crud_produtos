@@ -17,8 +17,34 @@ class FornecedorController extends Controller
     }
 
     public function store(Request $request) {
-        $request->validate(['nome' => 'required', 'email' => 'required|email|unique:fornecedors']);
+        $request->validate([
+            'nome' => 'required',
+            'email' => 'required|email|unique:fornecedors'
+        ]);
         Fornecedor::create($request->all());
         return redirect()->route('fornecedores.index')->with('success', 'Fornecedor criado!');
+    }
+
+    public function edit(string $id) {
+        $fornecedor = Fornecedor::findOrFail($id);
+        return view('fornecedores.edit', compact('fornecedor'));
+    }
+
+    public function update(Request $request, string $id) {
+        $request->validate([
+            'nome' => 'required',
+            'email' => 'required|email|unique:fornecedors,email,'.$id
+        ]);
+
+        $fornecedor = Fornecedor::findOrFail($id);
+        $fornecedor->update($request->all());
+
+        return redirect()->route('fornecedores.index')->with('success', 'Fornecedor atualizado!');
+    }
+
+    public function destroy(string $id) {
+        $fornecedor = Fornecedor::findOrFail($id);
+        $fornecedor->delete();
+        return redirect()->route('fornecedores.index')->with('success', 'Fornecedor removido!');
     }
 }
